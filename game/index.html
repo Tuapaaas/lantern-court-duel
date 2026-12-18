@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Court — Duel of Four Suits</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<!-- ===================== TITLE SCREEN ===================== -->
+<section id="screen-title" class="screen">
+  <div class="title-card">
+    <div class="title-lanterns" aria-hidden="true"><span>🏮</span><span>🏮</span><span>🏮</span></div>
+    <h1 class="game-title">Lantern Court</h1>
+    <p class="game-subtitle">— Duel of Four Suits —</p>
+    <p class="title-flavour">Once a year the Keeper of Lanterns opens the Court and challenges
+      one traveller to a duel of cards. Ember, Tide, Thorn and Star circle one another;
+      read the cycle, spend your lanterns wisely, and dim the Keeper's light before yours fades.</p>
+    <div class="suit-cycle" aria-label="Suit cycle">
+      <span class="chip ember">🔥 Ember</span><span class="beats">beats</span>
+      <span class="chip thorn">🌿 Thorn</span><span class="beats">beats</span>
+      <span class="chip star">✦ Star</span><span class="beats">beats</span>
+      <span class="chip tide">🌊 Tide</span><span class="beats">beats</span>
+      <span class="chip ember">🔥 Ember</span>
+    </div>
+    <div class="difficulty" role="group" aria-label="Difficulty">
+      <span class="diff-label">Keeper's mood:</span>
+      <button class="diff-btn" data-diff="gentle">🌙 Gentle</button>
+      <button class="diff-btn selected" data-diff="keeper">🏮 Keeper</button>
+      <button class="diff-btn" data-diff="ruthless">⚔ Ruthless</button>
+    </div>
+    <div class="title-actions">
+      <button id="btn-play" class="big-btn primary">▶ &nbsp;Enter the Court</button>
+      <button id="btn-how" class="big-btn">📜 &nbsp;How to Play</button>
+      <button id="btn-mute-title" class="big-btn small">🔊 Sound on</button>
+    </div>
+    <p class="title-foot">Mouse or keys 1–5 to play a card · M to mute · fully offline</p>
+  </div>
+</section>
+
+<!-- ===================== TABLE SCREEN ===================== -->
+<section id="screen-table" class="screen hidden">
+  <header id="table-head">
+    <div class="brand">🏮 Lantern Court</div>
+    <div id="trump-banner">Trump suit: <strong id="trump-name">✦ Star</strong>
+      <span id="trump-note">(+2 power, rotates every 4 tricks)</span></div>
+    <div class="head-actions">
+      <button id="btn-how-table" class="mini-btn">📜 Rules</button>
+      <button id="btn-mute" class="mini-btn">🔊</button>
+      <button id="btn-quit" class="mini-btn">✕ Leave</button>
+    </div>
+  </header>
+
+  <!-- Keeper row -->
+  <div class="side keeper-side">
+    <div class="portrait" id="keeper-portrait">🦉</div>
+    <div class="side-info">
+      <div class="side-name">The Keeper <span id="keeper-mood" class="mood"></span></div>
+      <div class="life-row"><div class="life-bar"><div id="keeper-life-fill" class="life-fill keeper"></div></div>
+        <span id="keeper-life-num" class="life-num">24</span><span class="life-heart">♥</span></div>
+      <div class="side-meta"><span id="keeper-tricks">Tricks 0</span> · <span id="keeper-lanterns">🏮🏮🏮</span>
+        · <span id="keeper-shield"></span></div>
+    </div>
+    <div id="keeper-hand" class="hand backs"></div>
+    <div class="pile"><div class="pile-card back"></div><span id="keeper-deck">Deck 24</span></div>
+  </div>
+
+  <!-- Arena -->
+  <div id="arena">
+    <div class="clash-slot"><div class="slot-label">Keeper plays</div><div id="clash-keeper" class="clash-card empty">?</div>
+      <div id="power-keeper" class="power"></div></div>
+    <div id="versus">VS<div id="turn-banner">Your move — pick a card</div></div>
+    <div class="clash-slot"><div class="slot-label">You play</div><div id="clash-player" class="clash-card empty">?</div>
+      <div id="power-player" class="power"></div></div>
+    <div id="log-panel"><div class="log-title">📜 Court Chronicle</div><div id="log"></div></div>
+  </div>
+
+  <!-- Player row -->
+  <div class="side player-side">
+    <div class="portrait">🧑‍🎨</div>
+    <div class="side-info">
+      <div class="side-name">You, the Traveller</div>
+      <div class="life-row"><div class="life-bar"><div id="player-life-fill" class="life-fill player"></div></div>
+        <span id="player-life-num" class="life-num">24</span><span class="life-heart">♥</span></div>
+      <div class="side-meta"><span id="player-tricks">Tricks 0</span> · <span id="player-lanterns">🏮🏮🏮</span>
+        · <span id="player-shield"></span></div>
+      <div id="kindle-note" class="kindle"></div>
+    </div>
+    <div id="player-hand" class="hand"></div>
+    <div class="pile"><div class="pile-card back"></div><span id="player-deck">Deck 24</span>
+      <span id="discard-count" class="discard">Discard 0</span></div>
+  </div>
+</section>
+
+<!-- ===================== END SCREEN ===================== -->
+<section id="screen-end" class="screen hidden">
+  <div class="title-card end-card">
+    <div id="end-emoji" class="end-emoji">🏆</div>
+    <h1 id="end-title" class="game-title small-title">The Court is Yours</h1>
+    <p id="end-flavour" class="title-flavour"></p>
+    <div id="end-stats" class="end-stats"></div>
+    <div class="title-actions">
+      <button id="btn-again" class="big-btn primary">↻ &nbsp;Play Again</button>
+      <button id="btn-home" class="big-btn">🏮 &nbsp;Back to Title</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOW TO PLAY ===================== -->
+<div id="how-overlay" class="hidden">
+  <div class="how-card">
+    <h2>📜 How to Play — Lantern Court</h2>
+    <div class="how-body">
+      <p><strong>Goal.</strong> Reduce the Keeper's life (24 ♥) to zero before yours fades,
+        or hold more life when both decks run dry.</p>
+      <p><strong>The four suits</strong> chase each other in a cycle:
+        🔥 <b>Ember</b> beats 🌿 <b>Thorn</b> beats ✦ <b>Star</b> beats 🌊 <b>Tide</b> beats 🔥 <b>Ember</b>.
+        A card whose suit beats the rival's gains <b>+3 power</b>.</p>
+      <p><strong>Trump.</strong> One suit is trump (+2 power). Trump rotates every 4 tricks — watch the banner.</p>
+      <p><strong>Lanterns.</strong> Every card costs 🏮 lanterns (shown top-right). You regain
+        lanterns each turn and bank up to 6, so saving for a court card is a real strategy.
+        Cards you cannot afford glow dim.</p>
+      <p><strong>The clash.</strong> Pick a card (click, or keys 1–5); the Keeper answers.
+        Power = value + suit bonus + trump bonus + ability. The loser takes damage equal to
+        the difference (at least 1), the winner scores a trick, and both draw back up.</p>
+      <p><strong>Kindle.</strong> Playing the same suit as your previous card kindles a chain:
+        +1 power per link. Court cards carry abilities — 🛡 shield, 🩸 drain, 🃏 draw,
+        ✖2 double, 🔥 burn, 💚 mend — read the line on each card.</p>
+      <p><strong>Difficulty.</strong> Gentle Keeper daydreams; Ruthless counts your lanterns and hunts your suit.</p>
+    </div>
+    <button id="btn-how-close" class="big-btn primary">Understood</button>
+  </div>
+</div>
+
+<div id="fx-layer"></div>
+<script src="game.js"></script>
+</body>
+</html>
